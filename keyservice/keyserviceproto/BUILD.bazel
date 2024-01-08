@@ -11,6 +11,10 @@ proto_library(
 
 go_grpc_library(
     name = "keyserviceproto_go_proto",
+    compilers = [
+        "@io_bazel_rules_go//proto:go_proto",
+        "@io_bazel_rules_go//proto:go_grpc_v2",
+    ],
     gc_goopts = ["-trimpath=$(BINDIR)=>."],
     importpath = "github.com/edgelesssys/constellation/v2/keyservice/keyserviceproto",
     proto = ":keyserviceproto_proto",
