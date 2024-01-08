@@ -46,6 +46,7 @@ runs:
       shell: bash
       run: |
         bazel run //bazel/release:s3proxy_push
+        bazel cquery --output=files //bazel/release:s3proxy_push
         echo s3proxyImage=$(cat ./bazel-bin/bazel/release/s3proxy_tag.txt) | tee -a "$GITHUB_OUTPUT"
 
     - name: Setup s3proxy
