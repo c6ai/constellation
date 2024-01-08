@@ -1,5 +1,5 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
-load("@io_bazel_rules_go//proto:def.bzl", "go_proto_library")
+load("@io_bazel_rules_go//proto:def.bzl", "go_grpc_library")
 load("@rules_proto//proto:defs.bzl", "proto_library")
 load("//bazel/proto:rules.bzl", "write_go_proto_srcs")
 
@@ -9,9 +9,8 @@ proto_library(
     visibility = ["//visibility:public"],
 )
 
-go_proto_library(
+go_grpc_library(
     name = "recoverproto_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     gc_goopts = ["-trimpath=$(BINDIR)=>."],
     importpath = "github.com/edgelesssys/constellation/v2/disk-mapper/recoverproto",
     proto = ":recoverproto_proto",
@@ -27,7 +26,8 @@ go_library(
 
 write_go_proto_srcs(
     name = "write_generated_protos",
-    src = "recover.pb.go",
-    go_proto_library = ":recoverproto_go_proto",
+    go_grpc_library = ":recoverproto_go_proto",
+    src_grpc_pb_go = "recover_grpc.pb.go",
+    src_pb_go = "recover.pb.go",
     visibility = ["//visibility:public"],
 )
