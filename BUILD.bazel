@@ -25,3 +25,6 @@ alias(
 # These magic Gazelle commands need to be in the top-level BUILD file.
 # gazelle:map_kind go_test go_test //bazel/go:go_test.bzl
 # gazelle:prefix github.com/edgelesssys/constellation/v2
+# TODO(malt3): remove the following after https://github.com/bazelbuild/bazel-gazelle/pull/1711 is merged.
+# gazelle:map_kind go_proto_library go_grpc_library @io_bazel_rules_go//proto:def.bzl
+# gazelle:go_grpc_compilers	@io_bazel_rules_go//proto:go_proto,@io_bazel_rules_go//proto:go_grpc_v2

@@ -25,24 +25,41 @@ def _output_go_library_srcs_impl(ctx):
         importpath = lib.importpath
         srcs_of_library.extend(go_src.srcs)
 
-    if len(srcs_of_library) != 1:
-        fail("expected exactly one src for library, got {}", len(srcs_of_library))
+    if len(srcs_of_library) != 2:
+        fail("expected at least one src for library, got {}", len(srcs_of_library))
 
-    if not ctx.attr.out:
-        fail("must specify out for now")
+    if not ctx.attr.out_pb_go:
+        fail("must specify out_pb_go for now")
+    if not ctx.attr.out_grpc_pb_go:
+        fail("must specify out_grpc_pb_go for now")
 
-    # Run a command to copy the src file to the out location.
-    _copy(ctx, srcs_of_library[0], ctx.outputs.out)
+    pb_go = None
+    grpc_go = None
 
-def _copy(ctx, in_file, out_file):
-    # based on https://github.com/bazelbuild/examples/blob/main/rules/shell_command/rules.bzl
+    for src in srcs_of_library:
+        if src.path.endswith("_grpc.pb.go"):
+            grpc_go = src
+        elif not src.path.endswith("_grpc.pb.go") and src.path.endswith(".pb.go"):
+            pb_go = src
+        else:
+            fail("expected src to end with .pb.go or _grpc.pb.go, got {}", src)
+    if not pb_go:
+        fail("expected a src to end with .pb.go, got {}", srcs_of_library)
+    if not grpc_go:
+        fail("expected a src to end with _grpc.pb.go, got {}", srcs_of_library)
+
     ctx.actions.run_shell(
-        # Input files visible to the action.
-        inputs = [in_file],
-        # Output files that must be created by the action.
-        outputs = [out_file],
-        progress_message = "Copying {} to {}".format(in_file.path, out_file.path),
-        arguments = [in_file.path, out_file.path],
+        inputs = [pb_go],
+        outputs = [ctx.outputs.out_pb_go],
+        progress_message = "Copying {} to {}".format(pb_go, ctx.outputs.out_pb_go),
+        arguments = [pb_go.path, ctx.outputs.out_pb_go.path],
+        command = """cp "$1" "$2" """,
+    )
+    ctx.actions.run_shell(
+        inputs = [grpc_go],
+        outputs = [ctx.outputs.out_grpc_pb_go],
+        progress_message = "Copying {} to {}".format(grpc_go, ctx.outputs.out_grpc_pb_go),
+        arguments = [grpc_go.path, ctx.outputs.out_grpc_pb_go.path],
         command = """cp "$1" "$2" """,
     )
 
@@ -57,8 +74,13 @@ output_go_library_srcs = rule(
             providers = [GoLibrary],
             aspects = [],
         ),
-        "out": attr.output(
-            doc = ("Name of output .go file. If not specified, the file name " +
+        "out_grpc_pb_go": attr.output(
+            doc = ("Name of output _grpc.pb.go file. If not specified, the file name " +
+                   "of the generated source file will be used."),
+            mandatory = False,
+        ),
+        "out_pb_go": attr.output(
+            doc = ("Name of output .pb.go file. If not specified, the file name " +
                    "of the generated source file will be used."),
             mandatory = False,
         ),
@@ -69,19 +91,22 @@ output_go_library_srcs = rule(
     toolchains = ["@io_bazel_rules_go//go:toolchain"],
 )
 
-def write_go_proto_srcs(name, go_proto_library, src, visibility = None):
-    generated_src = "__generated_" + src
+def write_go_proto_srcs(name, go_grpc_library, src_pb_go, src_grpc_pb_go, visibility = None):
+    out_pb_go = "__generated_" + src_pb_go
+    out_grpc_pb_go = "__generated_" + src_grpc_pb_go
     output_go_library_srcs(
         name = name + "_generated",
-        deps = [go_proto_library],
-        out = generated_src,
+        deps = [go_grpc_library],
+        out_pb_go = out_pb_go,
+        out_grpc_pb_go = out_grpc_pb_go,
         visibility = ["//visibility:private"],
     )
 
     write_source_files(
         name = name,
         files = {
-            src: generated_src,
+            src_pb_go: out_pb_go,
+            src_grpc_pb_go: out_grpc_pb_go,
         },
         diff_test = False,
         visibility = visibility,
