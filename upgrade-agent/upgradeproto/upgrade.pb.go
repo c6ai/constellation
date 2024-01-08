@@ -7,11 +7,7 @@
 package upgradeproto
 
 import (
-	context "context"
 	components "github.com/edgelesssys/constellation/v2/internal/versions/components"
-	grpc "google.golang.org/grpc"
-	codes "google.golang.org/grpc/codes"
-	status "google.golang.org/grpc/status"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -250,84 +246,4 @@ func file_upgrade_agent_upgradeproto_upgrade_proto_init() {
 	file_upgrade_agent_upgradeproto_upgrade_proto_rawDesc = nil
 	file_upgrade_agent_upgradeproto_upgrade_proto_goTypes = nil
 	file_upgrade_agent_upgradeproto_upgrade_proto_depIdxs = nil
-}
-
-// Reference imports to suppress errors if they are not otherwise used.
-var _ context.Context
-var _ grpc.ClientConnInterface
-
-// This is a compile-time assertion to ensure that this generated file
-// is compatible with the grpc package it is being compiled against.
-const _ = grpc.SupportPackageIsVersion6
-
-// UpdateClient is the client API for Update service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://godoc.org/google.golang.org/grpc#ClientConn.NewStream.
-type UpdateClient interface {
-	ExecuteUpdate(ctx context.Context, in *ExecuteUpdateRequest, opts ...grpc.CallOption) (*ExecuteUpdateResponse, error)
-}
-
-type updateClient struct {
-	cc grpc.ClientConnInterface
-}
-
-func NewUpdateClient(cc grpc.ClientConnInterface) UpdateClient {
-	return &updateClient{cc}
-}
-
-func (c *updateClient) ExecuteUpdate(ctx context.Context, in *ExecuteUpdateRequest, opts ...grpc.CallOption) (*ExecuteUpdateResponse, error) {
-	out := new(ExecuteUpdateResponse)
-	err := c.cc.Invoke(ctx, "/upgrade.Update/ExecuteUpdate", in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// UpdateServer is the server API for Update service.
-type UpdateServer interface {
-	ExecuteUpdate(context.Context, *ExecuteUpdateRequest) (*ExecuteUpdateResponse, error)
-}
-
-// UnimplementedUpdateServer can be embedded to have forward compatible implementations.
-type UnimplementedUpdateServer struct {
-}
-
-func (*UnimplementedUpdateServer) ExecuteUpdate(context.Context, *ExecuteUpdateRequest) (*ExecuteUpdateResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ExecuteUpdate not implemented")
-}
-
-func RegisterUpdateServer(s *grpc.Server, srv UpdateServer) {
-	s.RegisterService(&_Update_serviceDesc, srv)
-}
-
-func _Update_ExecuteUpdate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ExecuteUpdateRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(UpdateServer).ExecuteUpdate(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: "/upgrade.Update/ExecuteUpdate",
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(UpdateServer).ExecuteUpdate(ctx, req.(*ExecuteUpdateRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-var _Update_serviceDesc = grpc.ServiceDesc{
-	ServiceName: "upgrade.Update",
-	HandlerType: (*UpdateServer)(nil),
-	Methods: []grpc.MethodDesc{
-		{
-			MethodName: "ExecuteUpdate",
-			Handler:    _Update_ExecuteUpdate_Handler,
-		},
-	},
-	Streams:  []grpc.StreamDesc{},
-	Metadata: "upgrade-agent/upgradeproto/upgrade.proto",
 }

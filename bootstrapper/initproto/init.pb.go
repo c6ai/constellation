@@ -7,11 +7,7 @@
 package initproto
 
 import (
-	context "context"
 	components "github.com/edgelesssys/constellation/v2/internal/versions/components"
-	grpc "google.golang.org/grpc"
-	codes "google.golang.org/grpc/codes"
-	status "google.golang.org/grpc/status"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -685,111 +681,4 @@ func file_bootstrapper_initproto_init_proto_init() {
 	file_bootstrapper_initproto_init_proto_rawDesc = nil
 	file_bootstrapper_initproto_init_proto_goTypes = nil
 	file_bootstrapper_initproto_init_proto_depIdxs = nil
-}
-
-// Reference imports to suppress errors if they are not otherwise used.
-var _ context.Context
-var _ grpc.ClientConnInterface
-
-// This is a compile-time assertion to ensure that this generated file
-// is compatible with the grpc package it is being compiled against.
-const _ = grpc.SupportPackageIsVersion6
-
-// APIClient is the client API for API service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://godoc.org/google.golang.org/grpc#ClientConn.NewStream.
-type APIClient interface {
-	Init(ctx context.Context, in *InitRequest, opts ...grpc.CallOption) (API_InitClient, error)
-}
-
-type aPIClient struct {
-	cc grpc.ClientConnInterface
-}
-
-func NewAPIClient(cc grpc.ClientConnInterface) APIClient {
-	return &aPIClient{cc}
-}
-
-func (c *aPIClient) Init(ctx context.Context, in *InitRequest, opts ...grpc.CallOption) (API_InitClient, error) {
-	stream, err := c.cc.NewStream(ctx, &_API_serviceDesc.Streams[0], "/init.API/Init", opts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &aPIInitClient{stream}
-	if err := x.ClientStream.SendMsg(in); err != nil {
-		return nil, err
-	}
-	if err := x.ClientStream.CloseSend(); err != nil {
-		return nil, err
-	}
-	return x, nil
-}
-
-type API_InitClient interface {
-	Recv() (*InitResponse, error)
-	grpc.ClientStream
-}
-
-type aPIInitClient struct {
-	grpc.ClientStream
-}
-
-func (x *aPIInitClient) Recv() (*InitResponse, error) {
-	m := new(InitResponse)
-	if err := x.ClientStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
-// APIServer is the server API for API service.
-type APIServer interface {
-	Init(*InitRequest, API_InitServer) error
-}
-
-// UnimplementedAPIServer can be embedded to have forward compatible implementations.
-type UnimplementedAPIServer struct {
-}
-
-func (*UnimplementedAPIServer) Init(*InitRequest, API_InitServer) error {
-	return status.Errorf(codes.Unimplemented, "method Init not implemented")
-}
-
-func RegisterAPIServer(s *grpc.Server, srv APIServer) {
-	s.RegisterService(&_API_serviceDesc, srv)
-}
-
-func _API_Init_Handler(srv interface{}, stream grpc.ServerStream) error {
-	m := new(InitRequest)
-	if err := stream.RecvMsg(m); err != nil {
-		return err
-	}
-	return srv.(APIServer).Init(m, &aPIInitServer{stream})
-}
-
-type API_InitServer interface {
-	Send(*InitResponse) error
-	grpc.ServerStream
-}
-
-type aPIInitServer struct {
-	grpc.ServerStream
-}
-
-func (x *aPIInitServer) Send(m *InitResponse) error {
-	return x.ServerStream.SendMsg(m)
-}
-
-var _API_serviceDesc = grpc.ServiceDesc{
-	ServiceName: "init.API",
-	HandlerType: (*APIServer)(nil),
-	Methods:     []grpc.MethodDesc{},
-	Streams: []grpc.StreamDesc{
-		{
-			StreamName:    "Init",
-			Handler:       _API_Init_Handler,
-			ServerStreams: true,
-		},
-	},
-	Metadata: "bootstrapper/initproto/init.proto",
 }
